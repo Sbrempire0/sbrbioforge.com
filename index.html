@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0b1715">
+    <meta name="description" content="SBR BioForge brings global weather, air quality and water insights together in one privacy-first app.">
+    <meta name="color-scheme" content="dark light">
+    <link rel="canonical" href="https://sbrbioforge.com/">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="./assets/icon.svg">
+    <link rel="stylesheet" href="./styles.css">
+    <title>SBR BioForge — Live Earth, in balance</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#home" aria-label="SBR BioForge home">
+          <span class="brand-mark" aria-hidden="true">✳</span>
+          <span><strong>SBR</strong><small>BIOFORGE</small></span>
+        </a>
+        <div class="topbar-actions">
+          <span class="live-pill"><span></span><span data-i18n="live">LIVE</span></span>
+          <button class="icon-button" id="theme-quick" type="button" aria-label="Toggle theme" title="Toggle theme">
+            <span aria-hidden="true">◐</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="main-content">
+        <section class="view active" id="view-home" aria-labelledby="home-title">
+          <div class="intro-row">
+            <div>
+              <p class="eyebrow" data-i18n="global_snapshot">A living planet, at a glance</p>
+              <h1 id="home-title" data-i18n="home_title">Earth, in balance.</h1>
+              <p class="intro-copy" data-i18n="home_subtitle">The air you breathe. The water you need. The weather ahead.</p>
+            </div>
+            <div class="orbit-art" aria-hidden="true"><span>✳</span></div>
+          </div>
+
+          <form class="search-wrap" id="search-form" role="search">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <label class="sr-only" for="city-search" data-i18n="search_label">Search a city or place</label>
+            <input id="city-search" type="search" inputmode="search" autocomplete="off" enterkeyhint="search" placeholder="Search any city or place" aria-controls="search-results" aria-autocomplete="list">
+            <button class="clear-search" id="clear-search" type="button" aria-label="Clear search" hidden>×</button>
+            <button class="search-submit" type="submit" data-i18n="search">Search</button>
+            <div class="suggestions" id="search-results" role="listbox" hidden></div>
+          </form>
+
+          <div class="location-actions">
+            <button class="text-action" id="use-location" type="button"><span aria-hidden="true">◎</span> <span data-i18n="use_location">Use my location</span></button>
+            <p class="location-hint" data-i18n="location_privacy">Your location is used only to request local forecasts.</p>
+          </div>
+
+          <div class="notice" id="status-message" role="status" aria-live="polite">
+            <span class="notice-icon" aria-hidden="true">✦</span>
+            <span data-i18n="choose_place">Choose a place or use your location to see live conditions.</span>
+          </div>
+
+          <div id="weather-content" hidden>
+            <section class="weather-hero panel" aria-label="Current weather">
+              <div class="weather-heading">
+                <div>
+                  <p class="eyebrow" data-i18n="current_conditions">CURRENT CONDITIONS</p>
+                  <h2 id="place-name">—</h2>
+                  <p class="muted" id="place-meta"></p>
+                </div>
+                <button class="save-place icon-button" id="save-place" type="button" aria-label="Save this place" title="Save this place">＋</button>
+              </div>
+              <div class="weather-now">
+                <div class="temperature"><span id="temperature">—</span><sup id="temperature-unit">°C</sup></div>
+                <div class="condition-block">
+                  <span class="weather-symbol" id="weather-symbol" aria-hidden="true">☼</span>
+                  <span id="weather-description">—</span>
+                  <small id="feels-like"></small>
+                </div>
+              </div>
+              <div class="weather-meta">
+                <div><span class="meta-icon" aria-hidden="true">↗</span><span data-i18n="wind">Wind</span><strong id="wind-value">—</strong></div>
+                <div><span class="meta-icon" aria-hidden="true">◌</span><span data-i18n="humidity">Humidity</span><strong id="humidity-value">—</strong></div>
+                <div><span class="meta-icon" aria-hidden="true">◷</span><span data-i18n="local_time">Local time</span><strong id="local-time">—</strong></div>
+              </div>
+            </section>
+
+            <div class="section-heading">
+              <div><p class="eyebrow" data-i18n="air_quality">AIR QUALITY</p><h2 data-i18n="breathe_well">Breathe well.</h2></div>
+              <span class="data-source">Open-Meteo</span>
+            </div>
+            <section class="air-card panel">
+              <div class="aqi-summary">
+                <div class="aqi-ring" id="aqi-ring"><div><strong id="us-aqi">—</strong><small>US AQI</small></div></div>
+                <div class="aqi-copy"><span class="status-tag" id="aqi-label">—</span><p id="aqi-guidance" class="muted"></p></div>
+              </div>
+              <div class="pollutant-grid">
+                <div><span>PM2.5</span><strong id="pm25">—</strong><small>µg/m³</small></div>
+                <div><span>PM10</span><strong id="pm10">—</strong><small>µg/m³</small></div>
+                <div><span data-i18n="ozone">Ozone</span><strong id="ozone">—</strong><small>µg/m³</small></div>
+                <div><span>EU AQI</span><strong id="eu-aqi">—</strong><small data-i18n="index">index</small></div>
+              </div>
+            </section>
+
+            <div class="section-heading">
+              <div><p class="eyebrow" data-i18n="water_rain">WATER & RAIN</p><h2 data-i18n="water_in_motion">Water in motion.</h2></div>
+            </div>
+            <section class="water-grid">
+              <article class="metric-card panel"><span class="metric-icon rain-icon" aria-hidden="true">⌁</span><span data-i18n="rain_chance">Rain chance</span><strong id="rain-chance">—</strong><small id="precipitation">—</small></article>
+              <article class="metric-card panel"><span class="metric-icon" aria-hidden="true">⌁</span><span data-i18n="dew_point">Dew point</span><strong id="dew-point">—</strong><small data-i18n="comfort_signal">Comfort signal</small></article>
+              <article class="metric-card panel"><span class="metric-icon sun-icon" aria-hidden="true">☼</span><span data-i18n="uv_index">UV index</span><strong id="uv-index">—</strong><small id="uv-guidance">—</small></article>
+              <article class="metric-card panel"><span class="metric-icon water-icon" aria-hidden="true">◒</span><span data-i18n="soil_moisture">Soil moisture</span><strong id="soil-moisture">—</strong><small data-i18n="topsoil">Topsoil · 0–7 cm</small></article>
+            </section>
+            <p class="hydration-note"><span aria-hidden="true">✳</span> <span id="hydration-guidance"></span></p>
+
+            <div class="section-heading chart-heading">
+              <div><p class="eyebrow" data-i18n="forecast">FORECAST</p><h2 data-i18n="ahead_in_rhythm">Ahead, in rhythm.</h2></div>
+              <div class="chart-switch" role="group" aria-label="Forecast chart range">
+                <button class="chart-tab active" data-chart="hourly" type="button" data-i18n="hours_24">24 hours</button>
+                <button class="chart-tab" data-chart="daily" type="button" data-i18n="days_7">7 days</button>
+              </div>
+            </div>
+            <section class="chart-card panel">
+              <div class="chart-legend"><span><i class="legend-temp"></i><span data-i18n="temperature">Temperature</span></span><span><i class="legend-rain"></i><span data-i18n="precipitation">Precipitation</span></span></div>
+              <canvas id="forecast-chart" role="img" aria-label="Temperature and precipitation forecast chart"></canvas>
+              <div class="forecast-list" id="forecast-list"></div>
+            </section>
+            <p class="updated-at" id="updated-at"></p>
+          </div>
+          <div class="ad-slot" id="ad-slot-card" aria-label="Advertisement space"><span data-i18n="ad_placeholder">A quieter place for future partners</span></div>
+        </section>
+
+        <section class="view" id="view-advisor" aria-labelledby="advisor-title" hidden>
+          <div class="page-intro"><p class="eyebrow" data-i18n="bioforge_guide">BIOFORGE GUIDE</p><h1 id="advisor-title" data-i18n="advisor_title">Small signals. Better choices.</h1><p data-i18n="advisor_subtitle">Practical, general guidance shaped by the conditions around you.</p></div>
+          <div id="advisor-content" class="advisor-stack">
+            <div class="empty-state panel"><span>✳</span><h2 data-i18n="guidance_waiting">Your local guide is waiting.</h2><p data-i18n="guidance_waiting_copy">Choose a city on Home to turn live conditions into a few useful nudges.</p><button class="primary-button go-home" type="button" data-i18n="explore_conditions">Explore conditions</button></div>
+          </div>
+          <article class="disclaimer panel"><strong data-i18n="general_info">General information</strong><p data-i18n="advice_disclaimer">Bio-Advisor offers broad environmental context, not medical or emergency advice. Follow local health guidance, and seek professional care for health concerns.</p></article>
+          <article class="ai-card panel"><div class="ai-badge">BETA SOON</div><p class="eyebrow">SBR BIOFORGE</p><h2>BioForge AI</h2><p data-i18n="ai_copy">A thoughtful AI workspace is on the horizon. Bring your own key in Phase 2; no data is sent anywhere today.</p></article>
+        </section>
+
+        <section class="view" id="view-vault" aria-labelledby="vault-title" hidden>
+          <div class="page-intro"><p class="eyebrow" data-i18n="your_bioforge">YOUR BIOFORGE</p><h1 id="vault-title" data-i18n="vault_title">A little atlas of yours.</h1><p data-i18n="vault_subtitle">Saved places and daily snapshots stay on this device.</p></div>
+          <section class="vault-section"><div class="section-heading"><div><p class="eyebrow" data-i18n="saved_places">SAVED PLACES</p><h2 data-i18n="your_world">Your world.</h2></div><span id="favorite-count" class="count-pill">0</span></div><div id="favorites-list" class="saved-list"></div></section>
+          <section class="vault-section"><div class="section-heading"><div><p class="eyebrow" data-i18n="field_notes">FIELD NOTES</p><h2 data-i18n="daily_logs">Daily logs.</h2></div><button id="log-today" class="small-button" type="button" data-i18n="log_today">Log today</button></div><p class="section-copy" data-i18n="logs_copy">Save a small snapshot of the current air and weather conditions.</p><div id="logs-list" class="saved-list"></div></section>
+          <section class="vault-section backup-section"><p class="eyebrow" data-i18n="your_data">YOUR DATA</p><h2 data-i18n="portable_by_design">Portable by design.</h2><p class="section-copy" data-i18n="backup_copy">Your vault stays in this browser. Export a JSON backup to move it; importing replaces your current saved data.</p><div class="button-row"><button id="export-data" class="secondary-button" type="button" data-i18n="export_backup">Export backup</button><button id="import-trigger" class="secondary-button" type="button" data-i18n="import_backup">Import backup</button><input id="import-file" class="sr-only" type="file" accept="application/json,.json"></div></section>
+        </section>
+
+        <section class="view" id="view-settings" aria-labelledby="settings-title" hidden>
+          <div class="page-intro"><p class="eyebrow" data-i18n="make_it_yours">MAKE IT YOURS</p><h1 id="settings-title" data-i18n="settings_title">Your rhythm, your way.</h1><p data-i18n="settings_subtitle">A few thoughtful choices to make BioForge feel like home.</p></div>
+          <section class="settings-group panel">
+            <h2 data-i18n="appearance">Appearance</h2>
+            <label class="setting-row"><span><strong data-i18n="theme">Theme</strong><small data-i18n="theme_copy">Choose a softer night or a brighter day.</small></span><select id="theme-select"><option value="dark" data-i18n="dark">Dark</option><option value="light" data-i18n="daylight">Daylight</option><option value="system" data-i18n="system">System</option></select></label>
+            <label class="setting-row"><span><strong data-i18n="language">Language</strong><small data-i18n="language_copy">The app interface language.</small></span><select id="language-select"><option value="en">English</option><option value="hi">हिन्दी</option><option value="ar">العربية</option><option value="es">Español</option></select></label>
+            <label class="setting-row"><span><strong data-i18n="units">Units</strong><small data-i18n="units_copy">Choose your preferred measurement system.</small></span><select id="unit-select"><option value="metric" data-i18n="metric">Metric</option><option value="imperial" data-i18n="imperial">Imperial</option></select></label>
+          </section>
+          <section class="settings-group panel">
+            <h2 data-i18n="about">About BioForge</h2>
+            <a class="setting-link" href="https://sbrbioforge.com/" target="_blank" rel="noopener"><span><strong data-i18n="share_app">Share the app</strong><small data-i18n="share_copy">Pass a little planetary perspective along.</small></span><span aria-hidden="true">↗</span></a>
+            <a class="setting-link" href="./privacy.html"><span><strong data-i18n="privacy">Privacy policy</strong><small data-i18n="privacy_copy">How this app handles information.</small></span><span aria-hidden="true">→</span></a>
+          </section>
+          <section class="settings-group panel">
+            <h2 data-i18n="data_and_sources">Data & sources</h2>
+            <p class="section-copy" data-i18n="source_copy">Forecast and air-quality data is provided by Open-Meteo. This app is static and does not use a paid backend or require an API key.</p>
+            <button id="share-app" class="secondary-button" type="button" data-i18n="share_app">Share the app</button>
+          </section>
+          <div class="ad-slot" id="ad-slot-bottom" aria-label="Advertisement space"><span data-i18n="ad_placeholder">A quieter place for future partners</span></div>
+          <p class="version-note">SBR BioForge · <span data-i18n="made_for_earth">Made for Earth, everywhere.</span></p>
+        </section>
+      </main>
+
+      <nav class="bottom-nav" aria-label="Main navigation">
+        <button class="nav-tab active" type="button" data-view="home" aria-current="page"><span aria-hidden="true">⌂</span><small data-i18n="home">Home</small></button>
+        <button class="nav-tab" type="button" data-view="advisor"><span aria-hidden="true">✳</span><small data-i18n="advisor">Advisor</small></button>
+        <button class="nav-tab" type="button" data-view="vault"><span aria-hidden="true">▤</span><small data-i18n="vault">Vault</small></button>
+        <button class="nav-tab" type="button" data-view="settings"><span aria-hidden="true">◉</span><small data-i18n="settings">Settings</small></button>
+      </nav>
+    </div>
+    <script type="module" src="./modules/app.js"></script>
+    <script>
+      if ("serviceWorker" in navigator && location.protocol !== "file:") {
+        window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch((error) => console.warn("Service worker registration failed:", error)));
+      }
+    </script>
+  </body>
+</html>
