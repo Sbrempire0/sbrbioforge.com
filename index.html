@@ -48,9 +48,27 @@
             <div class="suggestions" id="search-results" role="listbox" hidden></div>
           </form>
 
+          <div class="city-hubs" aria-label="Global city hubs">
+            <span class="hub-label" data-i18n="global_hubs">GLOBAL HUBS</span>
+            <div class="hub-list">
+              <button type="button" class="hub-button active" data-city="delhi">Delhi</button>
+              <button type="button" class="hub-button" data-city="london">London</button>
+              <button type="button" class="hub-button" data-city="new-york">New York</button>
+              <button type="button" class="hub-button" data-city="tokyo">Tokyo</button>
+              <button type="button" class="hub-button" data-city="dubai">Dubai</button>
+            </div>
+          </div>
+
           <div class="location-actions">
             <button class="text-action" id="use-location" type="button"><span aria-hidden="true">◎</span> <span data-i18n="use_location">Use my location</span></button>
             <p class="location-hint" data-i18n="location_privacy">Your location is used only to request local forecasts.</p>
+          </div>
+
+          <div class="quick-metrics" aria-label="Quick access metrics">
+            <button type="button" class="quick-metric panel" data-jump="air-section"><span aria-hidden="true">◎</span><strong data-i18n="air_quality_short">Air Quality</strong><small id="quick-aqi">—</small></button>
+            <button type="button" class="quick-metric panel" data-jump="water-section"><span aria-hidden="true">⌁</span><strong data-i18n="water_rain_short">Water & Rain</strong><small id="quick-rain">—</small></button>
+            <button type="button" class="quick-metric panel" data-jump="uv-card"><span aria-hidden="true">☼</span><strong data-i18n="uv_solar">UV & Solar</strong><small id="quick-uv">—</small></button>
+            <button type="button" class="quick-metric panel" data-jump="weather-hero"><span aria-hidden="true">↗</span><strong data-i18n="wind_pressure">Wind & Pressure</strong><small id="quick-wind">—</small></button>
           </div>
 
           <div class="notice" id="status-message" role="status" aria-live="polite">
@@ -58,8 +76,8 @@
             <span data-i18n="choose_place">Choose a place or use your location to see live conditions.</span>
           </div>
 
-          <div id="weather-content" hidden>
-            <section class="weather-hero panel" aria-label="Current weather">
+          <div id="weather-content">
+            <section class="weather-hero panel" id="weather-hero" aria-label="Current weather">
               <div class="weather-heading">
                 <div>
                   <p class="eyebrow" data-i18n="current_conditions">CURRENT CONDITIONS</p>
@@ -68,6 +86,7 @@
                 </div>
                 <button class="save-place icon-button" id="save-place" type="button" aria-label="Save this place" title="Save this place">＋</button>
               </div>
+              <button class="primary-button save-vault-button" id="save-to-vault" type="button"><span aria-hidden="true">＋</span> <span data-i18n="save_to_vault">Save to Vault</span></button>
               <div class="weather-now">
                 <div class="temperature"><span id="temperature">—</span><sup id="temperature-unit">°C</sup></div>
                 <div class="condition-block">
@@ -77,13 +96,14 @@
                 </div>
               </div>
               <div class="weather-meta">
-                <div><span class="meta-icon" aria-hidden="true">↗</span><span data-i18n="wind">Wind</span><strong id="wind-value">—</strong></div>
+                <div id="wind-metric"><span class="meta-icon" aria-hidden="true">↗</span><span data-i18n="wind">Wind</span><strong id="wind-value">—</strong></div>
                 <div><span class="meta-icon" aria-hidden="true">◌</span><span data-i18n="humidity">Humidity</span><strong id="humidity-value">—</strong></div>
                 <div><span class="meta-icon" aria-hidden="true">◷</span><span data-i18n="local_time">Local time</span><strong id="local-time">—</strong></div>
+                <div><span class="meta-icon" aria-hidden="true">⌁</span><span data-i18n="pressure">Pressure</span><strong id="pressure-value">—</strong></div>
               </div>
             </section>
 
-            <div class="section-heading">
+            <div class="section-heading" id="air-section">
               <div><p class="eyebrow" data-i18n="air_quality">AIR QUALITY</p><h2 data-i18n="breathe_well">Breathe well.</h2></div>
               <span class="data-source">Open-Meteo</span>
             </div>
@@ -103,10 +123,10 @@
             <div class="section-heading">
               <div><p class="eyebrow" data-i18n="water_rain">WATER & RAIN</p><h2 data-i18n="water_in_motion">Water in motion.</h2></div>
             </div>
-            <section class="water-grid">
+            <section class="water-grid" id="water-section">
               <article class="metric-card panel"><span class="metric-icon rain-icon" aria-hidden="true">⌁</span><span data-i18n="rain_chance">Rain chance</span><strong id="rain-chance">—</strong><small id="precipitation">—</small></article>
               <article class="metric-card panel"><span class="metric-icon" aria-hidden="true">⌁</span><span data-i18n="dew_point">Dew point</span><strong id="dew-point">—</strong><small data-i18n="comfort_signal">Comfort signal</small></article>
-              <article class="metric-card panel"><span class="metric-icon sun-icon" aria-hidden="true">☼</span><span data-i18n="uv_index">UV index</span><strong id="uv-index">—</strong><small id="uv-guidance">—</small></article>
+              <article class="metric-card panel" id="uv-card"><span class="metric-icon sun-icon" aria-hidden="true">☼</span><span data-i18n="uv_index">UV index</span><strong id="uv-index">—</strong><small id="uv-guidance">—</small></article>
               <article class="metric-card panel"><span class="metric-icon water-icon" aria-hidden="true">◒</span><span data-i18n="soil_moisture">Soil moisture</span><strong id="soil-moisture">—</strong><small data-i18n="topsoil">Topsoil · 0–7 cm</small></article>
             </section>
             <p class="hydration-note"><span aria-hidden="true">✳</span> <span id="hydration-guidance"></span></p>
@@ -114,8 +134,8 @@
             <div class="section-heading chart-heading">
               <div><p class="eyebrow" data-i18n="forecast">FORECAST</p><h2 data-i18n="ahead_in_rhythm">Ahead, in rhythm.</h2></div>
               <div class="chart-switch" role="group" aria-label="Forecast chart range">
-                <button class="chart-tab active" data-chart="hourly" type="button" data-i18n="hours_24">24 hours</button>
-                <button class="chart-tab" data-chart="daily" type="button" data-i18n="days_7">7 days</button>
+                <button class="chart-tab active" data-chart="hourly" type="button" aria-pressed="true" data-i18n="hours_24">24 hours</button>
+                <button class="chart-tab" data-chart="daily" type="button" aria-pressed="false" data-i18n="days_7">7 days</button>
               </div>
             </div>
             <section class="chart-card panel">
@@ -125,7 +145,32 @@
             </section>
             <p class="updated-at" id="updated-at"></p>
           </div>
+          <section class="modules-section" aria-labelledby="home-modules-title">
+            <div class="section-heading"><div><p class="eyebrow" data-i18n="modules_eyebrow">BIOFORGE ADVANCED MODULES</p><h2 id="home-modules-title" data-i18n="modules_title">Tools for a living planet.</h2></div><button type="button" class="text-action explore-link" data-open-view="explore" data-i18n="see_all_modules">Explore all</button></div>
+            <div class="module-grid">
+              <article class="module-card panel"><span class="module-icon">◎</span><span class="module-status active-status" data-i18n="active_now">ACTIVE NOW</span><h3 data-i18n="module_earth">Live Earth Monitor</h3><p data-i18n="module_earth_copy">Local air, weather and forecast signals in one glance.</p><button type="button" class="module-action" data-module-action="earth" data-i18n="open_monitor">Open monitor <span aria-hidden="true">→</span></button></article>
+              <article class="module-card panel"><span class="module-icon">✳</span><span class="module-status active-status" data-i18n="active_now">ACTIVE NOW</span><h3 data-i18n="module_health">Bio-Health Advisor</h3><p data-i18n="module_health_copy">Everyday environmental context and practical nudges.</p><button type="button" class="module-action" data-module-action="advisor" data-i18n="open_advisor">Open advisor <span aria-hidden="true">→</span></button></article>
+              <article class="module-card panel"><span class="module-icon">◒</span><span class="module-status active-status" data-i18n="active_now">ACTIVE NOW</span><h3 data-i18n="module_water">Water Purity & Hydration Index</h3><p data-i18n="module_water_copy">Hydration context is live; water-purity sampling is not yet available.</p><button type="button" class="module-action" data-module-action="water" data-i18n="view_water">View water signals <span aria-hidden="true">→</span></button></article>
+              <article class="module-card panel future-module"><span class="module-icon">✧</span><span class="module-status future-status" data-i18n="phase_two">PHASE 2</span><h3 data-i18n="module_ai">BioForge AI Assistant</h3><p data-i18n="module_ai_copy">A private, thoughtful workspace for your environmental questions.</p><button type="button" class="module-action" data-module-action="preview" data-i18n="preview_module">Preview module <span aria-hidden="true">→</span></button></article>
+              <article class="module-card panel future-module"><span class="module-icon">◌</span><span class="module-status future-status" data-i18n="phase_two">PHASE 2</span><h3 data-i18n="module_climate">Global Climate & Agri-Intelligence</h3><p data-i18n="module_climate_copy">Regional climate patterns and growing-season insights.</p><button type="button" class="module-action" data-module-action="preview" data-i18n="preview_module">Preview module <span aria-hidden="true">→</span></button></article>
+              <article class="module-card panel future-module"><span class="module-icon">♡</span><span class="module-status future-status" data-i18n="phase_two">PHASE 2</span><h3 data-i18n="module_tracker">Personal Bio-Tracker</h3><p data-i18n="module_tracker_copy">A personal view of environmental patterns and wellbeing.</p><button type="button" class="module-action" data-module-action="preview" data-i18n="preview_module">Preview module <span aria-hidden="true">→</span></button></article>
+            </div>
+            <div class="module-feedback" role="status" aria-live="polite" hidden></div>
+          </section>
           <div class="ad-slot" id="ad-slot-card" aria-label="Advertisement space"><span data-i18n="ad_placeholder">A quieter place for future partners</span></div>
+        </section>
+
+        <section class="view" id="view-explore" aria-labelledby="explore-title" hidden>
+          <div class="page-intro"><p class="eyebrow" data-i18n="modules_eyebrow">BIOFORGE ADVANCED MODULES</p><h1 id="explore-title" data-i18n="explore_title">A growing toolkit for Earth.</h1><p data-i18n="explore_subtitle">Open live tools today or preview what's taking shape for Phase 2.</p></div>
+          <div class="module-feedback" role="status" aria-live="polite" hidden></div>
+          <div class="module-grid explore-module-grid">
+            <article class="module-card panel"><span class="module-icon">◎</span><span class="module-status active-status" data-i18n="active_now">ACTIVE NOW</span><h2 data-i18n="module_earth">Live Earth Monitor</h2><p data-i18n="module_earth_copy">Local air, weather and forecast signals in one glance.</p><button type="button" class="module-action" data-module-action="earth" data-i18n="open_monitor">Open monitor <span aria-hidden="true">→</span></button></article>
+            <article class="module-card panel"><span class="module-icon">✳</span><span class="module-status active-status" data-i18n="active_now">ACTIVE NOW</span><h2 data-i18n="module_health">Bio-Health Advisor</h2><p data-i18n="module_health_copy">Everyday environmental context and practical nudges.</p><button type="button" class="module-action" data-module-action="advisor" data-i18n="open_advisor">Open advisor <span aria-hidden="true">→</span></button></article>
+            <article class="module-card panel"><span class="module-icon">◒</span><span class="module-status active-status" data-i18n="active_now">ACTIVE NOW</span><h2 data-i18n="module_water">Water Purity & Hydration Index</h2><p data-i18n="module_water_copy">Hydration context is live; water-purity sampling is not yet available.</p><button type="button" class="module-action" data-module-action="water" data-i18n="view_water">View water signals <span aria-hidden="true">→</span></button></article>
+            <article class="module-card panel future-module"><span class="module-icon">✧</span><span class="module-status future-status" data-i18n="phase_two">PHASE 2</span><h2 data-i18n="module_ai">BioForge AI Assistant</h2><p data-i18n="module_ai_copy">A private, thoughtful workspace for your environmental questions.</p><button type="button" class="module-action" data-module-action="preview" data-i18n="preview_module">Preview module <span aria-hidden="true">→</span></button></article>
+            <article class="module-card panel future-module"><span class="module-icon">◌</span><span class="module-status future-status" data-i18n="phase_two">PHASE 2</span><h2 data-i18n="module_climate">Global Climate & Agri-Intelligence</h2><p data-i18n="module_climate_copy">Regional climate patterns and growing-season insights.</p><button type="button" class="module-action" data-module-action="preview" data-i18n="preview_module">Preview module <span aria-hidden="true">→</span></button></article>
+            <article class="module-card panel future-module"><span class="module-icon">♡</span><span class="module-status future-status" data-i18n="phase_two">PHASE 2</span><h2 data-i18n="module_tracker">Personal Bio-Tracker</h2><p data-i18n="module_tracker_copy">A personal view of environmental patterns and wellbeing.</p><button type="button" class="module-action" data-module-action="preview" data-i18n="preview_module">Preview module <span aria-hidden="true">→</span></button></article>
+          </div>
         </section>
 
         <section class="view" id="view-advisor" aria-labelledby="advisor-title" hidden>
@@ -169,6 +214,7 @@
 
       <nav class="bottom-nav" aria-label="Main navigation">
         <button class="nav-tab active" type="button" data-view="home" aria-current="page"><span aria-hidden="true">⌂</span><small data-i18n="home">Home</small></button>
+        <button class="nav-tab" type="button" data-view="explore"><span aria-hidden="true">✧</span><small data-i18n="explore">Explore</small></button>
         <button class="nav-tab" type="button" data-view="advisor"><span aria-hidden="true">✳</span><small data-i18n="advisor">Advisor</small></button>
         <button class="nav-tab" type="button" data-view="vault"><span aria-hidden="true">▤</span><small data-i18n="vault">Vault</small></button>
         <button class="nav-tab" type="button" data-view="settings"><span aria-hidden="true">◉</span><small data-i18n="settings">Settings</small></button>

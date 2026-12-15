@@ -1,6 +1,17 @@
 const dictionaries = {
   en: {
     live: "LIVE", global_snapshot: "A living planet, at a glance", home_title: "Earth, in balance.", home_subtitle: "The air you breathe. The water you need. The weather ahead.",
+    global_hubs: "GLOBAL HUBS", air_quality_short: "Air Quality", water_rain_short: "Water & Rain", uv_solar: "UV & Solar", wind_pressure: "Wind & Pressure", pressure: "Pressure",
+    save_to_vault: "Save to Vault", modules_eyebrow: "BIOFORGE ADVANCED MODULES", modules_title: "Tools for a living planet.", see_all_modules: "Explore all",
+    active_now: "ACTIVE NOW", phase_two: "PHASE 2", explore: "Explore", explore_title: "A growing toolkit for Earth.", explore_subtitle: "Open live tools today or preview what's taking shape for Phase 2.",
+    module_earth: "Live Earth Monitor", module_earth_copy: "Local air, weather and forecast signals in one glance.", open_monitor: "Open monitor",
+    module_health: "Bio-Health Advisor", module_health_copy: "Everyday environmental context and practical nudges.", open_advisor: "Open advisor",
+    module_water: "Water Purity & Hydration Index", module_water_copy: "Hydration context is live; water-purity sampling is not yet available.", view_water: "View water signals",
+    module_ai: "BioForge AI Assistant", module_ai_copy: "A private, thoughtful workspace for your environmental questions.",
+    module_climate: "Global Climate & Agri-Intelligence", module_climate_copy: "Regional climate patterns and growing-season insights.",
+    module_tracker: "Personal Bio-Tracker", module_tracker_copy: "A personal view of environmental patterns and wellbeing.",
+    preview_module: "Preview module", phase_two_preview: "This module is planned for Phase 2; no data is collected for it today.",
+    water_quality_unavailable: "Hydration guidance is based on local weather. No drinking-water purity measurements are available in this app.",
     search_label: "Search a city or place", search: "Search", search_placeholder: "Search any city or place", use_location: "Use my location", location_privacy: "Your location is used only to request local forecasts.",
     choose_place: "Choose a place or use your location to see live conditions.", searching: "Finding places…", no_results: "No matching places found. Try a nearby town or a different spelling.", search_error: "Place search is unavailable right now. Check your connection and try again.",
     location_loading: "Finding your location…", location_error: "We couldn't access your location. Check browser permission or search for a place.", loading_weather: "Gathering live weather and air data…", weather_error: "Live conditions are unavailable right now. Check your connection and try again.",
