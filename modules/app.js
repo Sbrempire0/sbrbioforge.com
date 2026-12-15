@@ -9,6 +9,13 @@ import { renderAdvice } from "./advisor.js";
 
 const $ = (selector) => document.querySelector(selector);
 const data = getData();
+const globalHubs = {
+  delhi: { id: "hub:new-delhi", name: "New Delhi", admin: "Delhi", country: "India", latitude: 28.6139, longitude: 77.209, timezone: "Asia/Kolkata" },
+  london: { id: "hub:london", name: "London", admin: "England", country: "United Kingdom", latitude: 51.5072, longitude: -0.1276, timezone: "Europe/London" },
+  "new-york": { id: "hub:new-york", name: "New York", admin: "New York", country: "United States", latitude: 40.7128, longitude: -74.006, timezone: "America/New_York" },
+  tokyo: { id: "hub:tokyo", name: "Tokyo", admin: "Tokyo", country: "Japan", latitude: 35.6762, longitude: 139.6503, timezone: "Asia/Tokyo" },
+  dubai: { id: "hub:dubai", name: "Dubai", admin: "Dubai", country: "United Arab Emirates", latitude: 25.2048, longitude: 55.2708, timezone: "Asia/Dubai" }
+};
 const state = {
   place: null,
   conditions: null,
@@ -139,6 +146,7 @@ function renderConditions() {
   $("#wind-value").textContent = `${displayNumber(wind, 1)} ${units.wind_speed_10m ?? (data.preferences.unit === "imperial" ? "mph" : "km/h")}`;
   $("#humidity-value").textContent = `${displayNumber(humidity)}%`;
   $("#local-time").textContent = localTimeLabel(weather.timezone);
+  $("#pressure-value").textContent = `${displayNumber(current.pressure_msl)} ${units.pressure_msl ?? "hPa"}`;
   $("#rain-chance").textContent = `${displayNumber(rainChance)}%`;
   $("#precipitation").textContent = `${displayNumber(precipitation, 1)} ${precipitationUnit} ${t(current.snowfall > 0 ? "snow" : "rain").toLowerCase()}`;
   $("#dew-point").textContent = `${displayNumber(dewPoint, 1)}°${unitSymbol}`;
@@ -149,12 +157,45 @@ function renderConditions() {
   $("#uv-guidance").textContent = Number.isFinite(uvNumber) ? t(uvKey) : "—";
   $("#hydration-guidance").textContent = t(Number(temperature) >= (unitSymbol === "F" ? 80 : 27) ? "hydration_hot" : "hydration_normal");
   $("#updated-at").textContent = `${t("updated_at")}: ${new Date().toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}`;
+  const currentAqi = air?.current?.us_aqi;
+  $("#quick-aqi").textContent = currentAqi !== null && currentAqi !== undefined && Number.isFinite(Number(currentAqi)) ? `US AQI ${displayNumber(currentAqi)}` : t("unknown");
+  $("#quick-rain").textContent = `${displayNumber(rainChance)}% ${t("rain").toLowerCase()}`;
+  $("#quick-uv").textContent = `UV ${displayNumber(uv, 1)}`;
+  $("#quick-wind").textContent = `${displayNumber(wind, 0)} ${units.wind_speed_10m ?? (data.preferences.unit === "imperial" ? "mph" : "km/h")}`;
 
   updateAQI(air);
   renderAdvice($("#advisor-content"), { weather, air, unit: data.preferences.unit });
   drawForecast($("#forecast-chart"), weather, state.chartRange, unitSymbol);
   renderDailyForecast($("#forecast-list"), weather, unitSymbol, getLanguage());
   $("#save-place").setAttribute("aria-label", `${t("saved")}: ${state.place.name}`);
+  selectGlobalHub(state.place);
+}
+
+function selectGlobalHub(place) {
+  document.querySelectorAll(".hub-button").forEach((button) => {
+    const hub = globalHubs[button.dataset.city];
+    const selected = Math.abs(hub.latitude - place.latitude) < 0.02 &&
+      Math.abs(hub.longitude - place.longitude) < 0.02;
+    button.classList.toggle("active", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
+}
+
+function resetLiveCards() {
+  [
+    "#temperature", "#weather-description", "#feels-like", "#wind-value", "#humidity-value",
+    "#local-time", "#pressure-value", "#rain-chance", "#precipitation", "#dew-point",
+    "#uv-index", "#uv-guidance", "#soil-moisture", "#quick-aqi", "#quick-rain", "#quick-uv",
+    "#quick-wind", "#us-aqi", "#eu-aqi", "#pm25", "#pm10", "#ozone", "#hydration-guidance", "#updated-at"
+  ].forEach((selector) => { $(selector).textContent = "—"; });
+  $("#weather-symbol").textContent = "◌";
+  $("#aqi-label").textContent = "—";
+  $("#aqi-label").style.removeProperty("background");
+  $("#aqi-guidance").textContent = "";
+  $("#aqi-ring").style.background = "conic-gradient(var(--line) 0deg, var(--line) 360deg)";
+  $("#forecast-list").replaceChildren();
+  const context = $("#forecast-chart").getContext("2d");
+  if (context) context.clearRect(0, 0, $("#forecast-chart").width, $("#forecast-chart").height);
 }
 
 async function loadPlace(place) {
@@ -164,10 +205,14 @@ async function loadPlace(place) {
     Math.abs(state.place.longitude - place.longitude) < 0.0001;
   const keepExisting = samePlace && state.conditions && state.loadedUnit === data.preferences.unit;
   state.place = place;
+  selectGlobalHub(place);
   if (!keepExisting) {
     state.conditions = null;
-    $("#weather-content").hidden = true;
+    resetLiveCards();
+    $("#place-name").textContent = place.name;
+    $("#place-meta").textContent = placeDescription(place);
   }
+  $("#weather-content").hidden = false;
   setStatus(t("loading_weather"));
   const saveOkay = saveLastPlace(place);
   try {
@@ -183,7 +228,6 @@ async function loadPlace(place) {
     if (error.name === "AbortError") return;
     if (requestId !== state.loadRequest) return;
     console.error("Could not load live conditions.", error);
-    if (!keepExisting) $("#weather-content").hidden = true;
     setStatus(t("weather_error"), "error");
   }
 }
@@ -411,7 +455,7 @@ function recordToday() {
     return;
   }
   const weather = state.conditions.weather;
-  const aqi = state.conditions.air.current?.us_aqi;
+  const aqi = state.conditions.air?.current?.us_aqi;
   const log = {
     date: new Intl.DateTimeFormat("en-CA", { timeZone: weather.timezone || "UTC" }).format(new Date()),
     placeId: state.place.id,
@@ -424,6 +468,27 @@ function recordToday() {
   if (!result.persisted) setStatus(t("storage_error"), "error");
   else setStatus(t(result.added ? "log_saved" : "log_exists"));
   renderLogs();
+}
+
+function saveCurrentPlace() {
+  if (!state.place) return;
+  const result = addFavorite(state.place);
+  setStatus(result.persisted ? t(result.added ? "favorite_saved" : "favorite_exists") : t("storage_error"), result.persisted ? "info" : "error");
+  if (result.persisted) renderFavorites();
+}
+
+function showModuleFeedback(button, message) {
+  const section = button.closest(".modules-section") ?? button.closest(".view");
+  let feedback = section.querySelector(".module-feedback");
+  if (!feedback) {
+    feedback = document.createElement("p");
+    feedback.className = "module-feedback";
+    feedback.setAttribute("role", "status");
+    feedback.setAttribute("aria-live", "polite");
+    section.append(feedback);
+  }
+  feedback.textContent = message;
+  feedback.hidden = false;
 }
 
 $("#search-form").addEventListener("submit", (event) => {
@@ -467,16 +532,39 @@ $("#clear-search").addEventListener("click", () => {
 });
 
 $("#use-location").addEventListener("click", useCurrentLocation);
+document.querySelectorAll(".hub-button").forEach((button) => {
+  const place = globalHubs[button.dataset.city];
+  button.setAttribute("aria-pressed", String(button.classList.contains("active")));
+  button.addEventListener("click", () => loadPlace(place));
+});
+document.querySelectorAll(".quick-metric").forEach((button) => {
+  button.addEventListener("click", () => document.getElementById(button.dataset.jump)?.scrollIntoView({ behavior: "smooth", block: "start" }));
+});
+document.querySelectorAll("[data-open-view]").forEach((button) => button.addEventListener("click", () => showView(button.dataset.openView)));
+document.querySelectorAll("[data-module-action]").forEach((button) => button.addEventListener("click", () => {
+  const action = button.dataset.moduleAction;
+  if (action === "earth") {
+    showView("home");
+    $("#weather-hero").scrollIntoView({ behavior: "smooth", block: "start" });
+  } else if (action === "advisor") {
+    showView("advisor");
+  } else if (action === "water") {
+    showView("home");
+    $("#water-section").scrollIntoView({ behavior: "smooth", block: "start" });
+    setStatus(t("water_quality_unavailable"));
+  } else {
+    showModuleFeedback(button, t("phase_two_preview"));
+  }
+}));
 $("#theme-quick").addEventListener("click", () => {
   const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
   if (!savePreferences({ theme: next })) setStatus(t("storage_error"), "error");
   applyTheme(next);
 });
 $("#save-place").addEventListener("click", () => {
-  if (!state.place) return;
-  const result = addFavorite(state.place);
-  setStatus(result.persisted ? t(result.added ? "favorite_saved" : "favorite_exists") : t("storage_error"), result.persisted ? "info" : "error");
+  saveCurrentPlace();
 });
+$("#save-to-vault").addEventListener("click", saveCurrentPlace);
 $("#log-today").addEventListener("click", recordToday);
 $("#export-data").addEventListener("click", exportBackup);
 $("#import-trigger").addEventListener("click", () => $("#import-file").click());
@@ -518,7 +606,10 @@ $("#unit-select").addEventListener("change", async (event) => {
 document.querySelectorAll(".nav-tab").forEach((tab) => tab.addEventListener("click", () => showView(tab.dataset.view)));
 document.querySelectorAll(".chart-tab").forEach((tab) => tab.addEventListener("click", () => {
   state.chartRange = tab.dataset.chart;
-  document.querySelectorAll(".chart-tab").forEach((button) => button.classList.toggle("active", button === tab));
+  document.querySelectorAll(".chart-tab").forEach((button) => {
+    button.classList.toggle("active", button === tab);
+    button.setAttribute("aria-pressed", String(button === tab));
+  });
   if (state.conditions) drawForecast($("#forecast-chart"), state.conditions.weather, state.chartRange, state.conditions.weather.current_units?.temperature_2m?.includes("F") ? "F" : "C");
 }));
 document.querySelectorAll(".go-home").forEach((button) => button.addEventListener("click", () => showView("home")));
@@ -547,4 +638,4 @@ $("#clear-search").setAttribute("aria-label", t("clear_search"));
 applyTheme(data.preferences.theme);
 renderFavorites();
 renderLogs();
-if (data.lastPlace) loadPlace(data.lastPlace);
+loadPlace(data.lastPlace ?? globalHubs.delhi);

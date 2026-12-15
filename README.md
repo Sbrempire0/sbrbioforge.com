@@ -6,12 +6,13 @@ A static, global-first weather and air-quality PWA with a small Android WebView 
 
 Open `index.html` from a local HTTP server or publish the repository root with GitHub Pages. The `CNAME` file is retained for `sbrbioforge.com`. The Pages workflow stages only the site files and deploys them on pushes to `main`; in repository Settings → Pages, select **GitHub Actions** as the source.
 
-The app asks for location only when the user chooses **Use my location**. City search works without location permission. Forecast and air-quality data use the public Open-Meteo Geocoding, Forecast, and Air Quality APIs. Public API availability and Open-Meteo terms apply.
+The Home screen immediately requests live conditions for New Delhi on first use and remembers the last selected place on later visits. One-tap global hubs switch between Delhi, London, New York, Tokyo, and Dubai; **Use my location** remains optional. City search works without location permission. Forecast and air-quality data use the public Open-Meteo Geocoding, Forecast, and Air Quality APIs. Public API availability and Open-Meteo terms apply.
 
 ## App features
 
 - Global place autocomplete, GPS, local timezone-aware clock, and metric/imperial units.
-- Current conditions, US and European AQI, pollutant readings, rain/snow, humidity, dew point, UV, soil moisture, hydration prompts, and hourly/daily charts.
+- Scrollable Home dashboard with quick metric links, current conditions, US and European AQI, pollutant readings, rain/snow, humidity, dew point, UV, soil moisture, hydration prompts, hourly/daily charts, and a Save to Vault action.
+- Explore hub for the active Live Earth Monitor, Bio-Health Advisor, and weather-based hydration context, plus interactive previews of Phase-2 modules. Drinking-water purity measurements are not currently available.
 - English, Hindi, Arabic (RTL), and Spanish; dark, daylight, and system themes.
 - Advisor, saved places, daily field notes, JSON import/export, and an installable offline app shell. Live conditions require a network.
 - Privacy policy at `/privacy.html`; the app stores preferences and saved data in browser local storage.
