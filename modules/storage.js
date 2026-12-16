@@ -2,7 +2,7 @@ const STORAGE_KEY = "sbr-bioforge-data-v1";
 
 const defaults = {
   version: 1,
-  preferences: { language: "en", unit: "metric", theme: "system" },
+  preferences: { language: "en", unit: "metric", theme: "golden-black", aiApiKey: "" },
   lastPlace: null,
   favorites: [],
   logs: []
@@ -20,10 +20,13 @@ function readData() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return structuredClone(defaults);
     const parsed = JSON.parse(raw);
+    const preferences = { ...defaults.preferences, ...(parsed.preferences ?? {}) };
+    preferences.theme = normalizeTheme(preferences.theme);
+    preferences.aiApiKey = typeof preferences.aiApiKey === "string" ? preferences.aiApiKey.slice(0, 500) : "";
     return {
       ...defaults,
       ...parsed,
-      preferences: { ...defaults.preferences, ...(parsed.preferences ?? {}) },
+      preferences,
       lastPlace: isPlace(parsed.lastPlace) ? parsed.lastPlace : null,
       favorites: Array.isArray(parsed.favorites) ? parsed.favorites.filter(isPlace).slice(0, 30) : [],
       logs: Array.isArray(parsed.logs) ? parsed.logs.filter((log) => log && typeof log === "object").slice(0, 100) : []
@@ -32,6 +35,11 @@ function readData() {
     console.warn("Saved BioForge data could not be read.", error);
     return structuredClone(defaults);
   }
+}
+
+function normalizeTheme(theme) {
+  if (theme === "golden-silver" || theme === "light") return "golden-silver";
+  return "golden-black";
 }
 
 let data = readData();
@@ -108,7 +116,8 @@ export function importData(value) {
     preferences: {
       language: ["en", "hi", "ar", "es"].includes(value.preferences.language) ? value.preferences.language : "en",
       unit: value.preferences.unit === "imperial" ? "imperial" : "metric",
-      theme: ["dark", "light", "system"].includes(value.preferences.theme) ? value.preferences.theme : "system"
+      theme: normalizeTheme(value.preferences.theme),
+      aiApiKey: typeof value.preferences.aiApiKey === "string" ? value.preferences.aiApiKey.slice(0, 500) : ""
     },
     lastPlace: isPlace(value.lastPlace) ? value.lastPlace : null,
     favorites: value.favorites,

@@ -6,17 +6,17 @@ A static, global-first weather and air-quality PWA with a small Android WebView 
 
 Open `index.html` from a local HTTP server or publish the repository root with GitHub Pages. The `CNAME` file is retained for `sbrbioforge.com`. The Pages workflow stages only the site files and deploys them on pushes to `main`; in repository Settings → Pages, select **GitHub Actions** as the source.
 
-The Home screen immediately requests live conditions for New Delhi on first use and remembers the last selected place on later visits. One-tap global hubs switch between Delhi, London, New York, Tokyo, and Dubai; **Use my location** remains optional. City search works without location permission. Forecast and air-quality data use the public Open-Meteo Geocoding, Forecast, and Air Quality APIs. Public API availability and Open-Meteo terms apply.
+The Home screen immediately requests live conditions for New Delhi on first use and remembers the last selected place on later visits. One-tap global hubs switch between Delhi, London, New York, Tokyo, and Dubai; **Use my location** remains optional. City search works without location permission: OpenStreetMap Nominatim is the primary geocoder for streets, neighborhoods, villages, and postal codes, with Open-Meteo Geocoding as fallback. Weather and air-quality requests use the selected place's exact coordinates. Public API availability and provider terms apply.
 
 ## App features
 
 - Global place autocomplete, GPS, local timezone-aware clock, and metric/imperial units.
 - Scrollable Home dashboard with quick metric links, current conditions, US and European AQI, pollutant readings, rain/snow, humidity, dew point, UV, soil moisture, hydration prompts, hourly/daily charts, and a Save to Vault action.
-- Explore hub for the active Live Earth Monitor, Bio-Health Advisor, and weather-based hydration context, plus interactive previews of Phase-2 modules. Drinking-water purity measurements are not currently available.
-- English, Hindi, Arabic (RTL), and Spanish; dark, daylight, and system themes.
+- Explore tools for live planetary telemetry, environmental wellness scoring, hydration estimates, a local environmental Q&A assistant, climate outlooks, and personal field-note tracking. Drinking-water purity measurements are not currently available.
+- English, Hindi, Arabic (RTL), and Spanish; Royal Golden-Black and Golden-Silver themes.
 - Advisor, saved places, daily field notes, JSON import/export, and an installable offline app shell. Live conditions require a network.
 - Privacy policy at `/privacy.html`; the app stores preferences and saved data in browser local storage.
-- Reserved, inactive ad slots and a BioForge AI BYOK placeholder.
+- Reserved, inactive ad slots and an optional AI API key field stored locally; the built-in assistant does not transmit the key.
 
 ## Android builds
 
@@ -27,7 +27,8 @@ The debug APK is signed with the standard debug key for testing. The AAB is deli
 ## Project layout
 
 - `modules/api.js`: Open-Meteo endpoints and data fetching.
-- `modules/app.js`, `advisor.js`, `charts.js`, `i18n.js`, `storage.js`: UI orchestration and focused app modules.
+- `modules/app.js`, `advisor.js`, `charts.js`, `i18n.js`, `registry.js`, `storage.js`, `tools.js`: UI orchestration, plugin registration, and interactive tools.
+- `modules/registry.js` exports `registerModule`, `getModule`, `listModules`, and `loadModule`; modules provide a unique `id`, `title`, and `render(container, context)` function.
 - `manifest.json`, `sw.js`, `assets/`: install metadata, offline shell, and app icon.
 - `android/`: Android Studio/Gradle WebView project.
-- `.github/workflows/`: static Pages deployment and Android artifact automation.
+- `.github/workflows/`: static Pages deployment, Android artifacts, and weekly link/PWA-cache maintenance.
