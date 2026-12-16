@@ -6,6 +6,8 @@ import {
   removeLog, saveLastPlace, savePreferences
 } from "./storage.js";
 import { renderAdvice } from "./advisor.js";
+import { getModule } from "./registry.js";
+import "./tools.js";
 
 const $ = (selector) => document.querySelector(selector);
 const data = getData();
@@ -33,6 +35,32 @@ function setStatus(message, kind = "info") {
   notice.dataset.kind = kind;
   const label = notice.querySelector("span:last-child");
   label.textContent = message;
+}
+
+function openModule(id) {
+  const module = getModule(id);
+  if (!module) {
+    setStatus(`The "${id}" module is not registered.`, "error");
+    return;
+  }
+  const dialog = $("#module-dialog");
+  const content = $("#module-dialog-content");
+  $("#module-dialog-title").textContent = module.title;
+  content.replaceChildren();
+  try {
+    module.render(content, {
+      place: state.place,
+      conditions: state.conditions,
+      unit: data.preferences.unit,
+      favoriteCount: data.favorites.length,
+      getLogs: () => data.logs,
+      onLogToday: recordToday
+    });
+    dialog.showModal();
+  } catch (error) {
+    console.error(`Could not open the ${id} module.`, error);
+    setStatus("This module could not be opened.", "error");
+  }
 }
 
 function displayNumber(value, digits = 0) {
@@ -238,6 +266,7 @@ function renderSuggestions(places) {
   list.replaceChildren();
   if (!places.length) {
     list.hidden = true;
+    $("#city-search").setAttribute("aria-expanded", "false");
     return;
   }
   const fragment = document.createDocumentFragment();
@@ -246,6 +275,7 @@ function renderSuggestions(places) {
     option.type = "button";
     option.className = "suggestion-option";
     option.setAttribute("role", "option");
+    option.setAttribute("aria-selected", "false");
     option.dataset.index = String(index);
     const name = document.createElement("strong");
     name.textContent = place.name;
@@ -256,6 +286,7 @@ function renderSuggestions(places) {
   });
   list.append(fragment);
   list.hidden = false;
+  $("#city-search").setAttribute("aria-expanded", "true");
 }
 
 async function findPlaces(query) {
@@ -381,8 +412,9 @@ function showView(name) {
 }
 
 function applyTheme(theme) {
-  const prefersDark = window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? true;
-  document.documentElement.dataset.theme = theme === "system" ? (prefersDark ? "dark" : "light") : theme;
+  const selectedTheme = theme === "golden-silver" ? "golden-silver" : "golden-black";
+  document.documentElement.dataset.theme = selectedTheme;
+  document.querySelector('meta[name="theme-color"]').content = selectedTheme === "golden-silver" ? "#F4F6F9" : "#090A0F";
   $("#theme-select").value = theme;
 }
 
@@ -477,24 +509,11 @@ function saveCurrentPlace() {
   if (result.persisted) renderFavorites();
 }
 
-function showModuleFeedback(button, message) {
-  const section = button.closest(".modules-section") ?? button.closest(".view");
-  let feedback = section.querySelector(".module-feedback");
-  if (!feedback) {
-    feedback = document.createElement("p");
-    feedback.className = "module-feedback";
-    feedback.setAttribute("role", "status");
-    feedback.setAttribute("aria-live", "polite");
-    section.append(feedback);
-  }
-  feedback.textContent = message;
-  feedback.hidden = false;
-}
-
 $("#search-form").addEventListener("submit", (event) => {
   event.preventDefault();
   const query = $("#city-search").value.trim();
   if (!query) return;
+  clearTimeout(state.searchTimer);
   if (state.searchMatches.length) {
     selectPlace(state.searchMatches[0]);
     return;
@@ -505,18 +524,37 @@ $("#search-form").addEventListener("submit", (event) => {
   });
 });
 
+$("#city-search").addEventListener("keydown", (event) => {
+  if (!state.searchMatches.length) return;
+  const selected = Number($("#search-results").querySelector('[aria-selected="true"]')?.dataset.index ?? -1);
+  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    event.preventDefault();
+    const next = event.key === "ArrowDown"
+      ? (selected + 1) % state.searchMatches.length
+      : (selected <= 0 ? state.searchMatches.length - 1 : selected - 1);
+    $("#search-results").querySelectorAll(".suggestion-option").forEach((option, index) => {
+      option.setAttribute("aria-selected", String(index === next));
+    });
+  } else if (event.key === "Enter" && selected >= 0) {
+    event.preventDefault();
+    selectPlace(state.searchMatches[selected]);
+  } else if (event.key === "Escape") {
+    renderSuggestions([]);
+  }
+});
+
 $("#city-search").addEventListener("input", () => {
   const query = $("#city-search").value.trim();
   $("#clear-search").hidden = !query;
   state.searchMatches = [];
   state.searchController?.abort();
   clearTimeout(state.searchTimer);
-  if (query.length < 2) {
+  if (query.length < 3) {
     renderSuggestions([]);
     setStatus(query ? t("search_minimum") : (state.conditions ? "" : t("choose_place")));
     return;
   }
-  state.searchTimer = setTimeout(() => findPlaces(query), 260);
+  state.searchTimer = setTimeout(() => findPlaces(query), 700);
 });
 
 $("#search-results").addEventListener("click", (event) => {
@@ -541,23 +579,14 @@ document.querySelectorAll(".quick-metric").forEach((button) => {
   button.addEventListener("click", () => document.getElementById(button.dataset.jump)?.scrollIntoView({ behavior: "smooth", block: "start" }));
 });
 document.querySelectorAll("[data-open-view]").forEach((button) => button.addEventListener("click", () => showView(button.dataset.openView)));
-document.querySelectorAll("[data-module-action]").forEach((button) => button.addEventListener("click", () => {
-  const action = button.dataset.moduleAction;
-  if (action === "earth") {
-    showView("home");
-    $("#weather-hero").scrollIntoView({ behavior: "smooth", block: "start" });
-  } else if (action === "advisor") {
-    showView("advisor");
-  } else if (action === "water") {
-    showView("home");
-    $("#water-section").scrollIntoView({ behavior: "smooth", block: "start" });
-    setStatus(t("water_quality_unavailable"));
-  } else {
-    showModuleFeedback(button, t("phase_two_preview"));
-  }
-}));
+document.querySelectorAll("[data-module-action]").forEach((button) =>
+  button.addEventListener("click", () => openModule(button.dataset.moduleAction)));
+$("#module-dialog-close").addEventListener("click", () => $("#module-dialog").close());
+$("#module-dialog").addEventListener("click", (event) => {
+  if (event.target === $("#module-dialog")) $("#module-dialog").close();
+});
 $("#theme-quick").addEventListener("click", () => {
-  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  const next = document.documentElement.dataset.theme === "golden-black" ? "golden-silver" : "golden-black";
   if (!savePreferences({ theme: next })) setStatus(t("storage_error"), "error");
   applyTheme(next);
 });
@@ -590,6 +619,15 @@ $("#import-file").addEventListener("change", async (event) => {
   }
 });
 $("#share-app").addEventListener("click", shareApp);
+$("#ai-api-key").value = data.preferences.aiApiKey;
+$("#save-ai-key").addEventListener("click", () => {
+  const aiApiKey = $("#ai-api-key").value.trim();
+  if (!savePreferences({ aiApiKey })) {
+    setStatus(t("storage_error"), "error");
+    return;
+  }
+  setStatus("AI key saved on this device. The local assistant does not send it to any service.");
+});
 
 $("#theme-select").addEventListener("change", (event) => {
   if (!savePreferences({ theme: event.target.value })) setStatus(t("storage_error"), "error");
@@ -613,9 +651,6 @@ document.querySelectorAll(".chart-tab").forEach((tab) => tab.addEventListener("c
   if (state.conditions) drawForecast($("#forecast-chart"), state.conditions.weather, state.chartRange, state.conditions.weather.current_units?.temperature_2m?.includes("F") ? "F" : "C");
 }));
 document.querySelectorAll(".go-home").forEach((button) => button.addEventListener("click", () => showView("home")));
-window.matchMedia?.("(prefers-color-scheme: dark)").addEventListener?.("change", () => {
-  if (data.preferences.theme === "system") applyTheme("system");
-});
 window.addEventListener("resize", () => {
   if (state.conditions) drawForecast($("#forecast-chart"), state.conditions.weather, state.chartRange, state.conditions.weather.current_units?.temperature_2m?.includes("F") ? "F" : "C");
 });

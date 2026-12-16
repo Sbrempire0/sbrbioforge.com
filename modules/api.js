@@ -1,16 +1,71 @@
 const API = {
+  nominatim: "https://nominatim.openstreetmap.org/search",
   geocoding: "https://geocoding-api.open-meteo.com/v1/search",
   forecast: "https://api.open-meteo.com/v1/forecast",
   air: "https://air-quality-api.open-meteo.com/v1/air-quality"
 };
+let lastNominatimRequest = 0;
+
+function waitForNominatimSlot(signal) {
+  const delay = Math.max(0, 1000 - (Date.now() - lastNominatimRequest));
+  if (!delay) {
+    lastNominatimRequest = Date.now();
+    return Promise.resolve();
+  }
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", abort);
+      lastNominatimRequest = Date.now();
+      resolve();
+    }, delay);
+    const abort = () => {
+      clearTimeout(timer);
+      reject(new DOMException("Search was cancelled.", "AbortError"));
+    };
+    if (signal?.aborted) abort();
+    else signal?.addEventListener("abort", abort, { once: true });
+  });
+}
 
 async function getJson(url, signal) {
   const response = await fetch(url, { signal, headers: { Accept: "application/json" } });
-  if (!response.ok) throw new Error(`Open-Meteo request failed (${response.status})`);
+  if (!response.ok) throw new Error(`Geocoding or weather request failed (${response.status})`);
   return response.json();
 }
 
 export async function searchPlaces(name, language, signal) {
+  try {
+    await waitForNominatimSlot(signal);
+    const params = new URLSearchParams({
+      q: name,
+      format: "jsonv2",
+      addressdetails: "1",
+      limit: "7",
+      "accept-language": language
+    });
+    const results = await getJson(`${API.nominatim}?${params}`, signal);
+    const places = results.map((place) => {
+      const address = place.address ?? {};
+      const name = place.name || place.display_name?.split(",")[0] || "";
+      const admin = address.suburb || address.neighbourhood || address.city_district ||
+        address.city || address.town || address.village || address.county || "";
+      const country = address.country || "";
+      return {
+        id: `osm:${place.osm_type ?? ""}:${place.osm_id ?? ""}:${Number(place.lat).toFixed(5)}:${Number(place.lon).toFixed(5)}`,
+        name,
+        admin: [admin, address.state].filter((value) => value && value !== admin).join(", "),
+        country,
+        latitude: Number(place.lat),
+        longitude: Number(place.lon),
+        timezone: "auto"
+      };
+    }).filter((place) => place.name && Number.isFinite(place.latitude) && Number.isFinite(place.longitude));
+    if (places.length) return places;
+  } catch (error) {
+    if (error.name === "AbortError") throw error;
+    console.warn("OpenStreetMap place search failed; trying Open-Meteo.", error);
+  }
+
   const params = new URLSearchParams({ name, count: "7", language, format: "json" });
   const data = await getJson(`${API.geocoding}?${params}`, signal);
   return (data.results ?? []).map((place) => ({

@@ -1,4 +1,4 @@
-const CACHE_NAME = "sbr-bioforge-shell-v1";
+const CACHE_NAME = "sbr-bioforge-shell-202612161436";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -11,7 +11,9 @@ const APP_SHELL = [
   "./modules/api.js",
   "./modules/charts.js",
   "./modules/i18n.js",
-  "./modules/storage.js"
+  "./modules/storage.js",
+  "./modules/registry.js",
+  "./modules/tools.js"
 ];
 
 self.addEventListener("install", (event) => {

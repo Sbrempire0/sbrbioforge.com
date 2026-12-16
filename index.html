@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#0b1715">
+    <meta name="theme-color" content="#090A0F">
     <meta name="description" content="SBR BioForge brings global weather, air quality and water insights together in one privacy-first app.">
     <meta name="color-scheme" content="dark light">
     <link rel="canonical" href="https://sbrbioforge.com/">
@@ -42,7 +42,7 @@
           <form class="search-wrap" id="search-form" role="search">
             <span class="search-icon" aria-hidden="true">⌕</span>
             <label class="sr-only" for="city-search" data-i18n="search_label">Search a city or place</label>
-            <input id="city-search" type="search" inputmode="search" autocomplete="off" enterkeyhint="search" placeholder="Search any city or place" aria-controls="search-results" aria-autocomplete="list">
+            <input id="city-search" type="search" inputmode="search" autocomplete="off" enterkeyhint="search" placeholder="Search any city or place" aria-controls="search-results" aria-autocomplete="list" aria-expanded="false">
             <button class="clear-search" id="clear-search" type="button" aria-label="Clear search" hidden>×</button>
             <button class="search-submit" type="submit" data-i18n="search">Search</button>
             <div class="suggestions" id="search-results" role="listbox" hidden></div>
@@ -148,12 +148,12 @@
           <section class="modules-section" aria-labelledby="home-modules-title">
             <div class="section-heading"><div><p class="eyebrow" data-i18n="modules_eyebrow">BIOFORGE ADVANCED MODULES</p><h2 id="home-modules-title" data-i18n="modules_title">Tools for a living planet.</h2></div><button type="button" class="text-action explore-link" data-open-view="explore" data-i18n="see_all_modules">Explore all</button></div>
             <div class="module-grid">
-              <article class="module-card panel"><span class="module-icon">◎</span><span class="module-status active-status" data-i18n="active_now">ACTIVE NOW</span><h3 data-i18n="module_earth">Live Earth Monitor</h3><p data-i18n="module_earth_copy">Local air, weather and forecast signals in one glance.</p><button type="button" class="module-action" data-module-action="earth" data-i18n="open_monitor">Open monitor <span aria-hidden="true">→</span></button></article>
-              <article class="module-card panel"><span class="module-icon">✳</span><span class="module-status active-status" data-i18n="active_now">ACTIVE NOW</span><h3 data-i18n="module_health">Bio-Health Advisor</h3><p data-i18n="module_health_copy">Everyday environmental context and practical nudges.</p><button type="button" class="module-action" data-module-action="advisor" data-i18n="open_advisor">Open advisor <span aria-hidden="true">→</span></button></article>
-              <article class="module-card panel"><span class="module-icon">◒</span><span class="module-status active-status" data-i18n="active_now">ACTIVE NOW</span><h3 data-i18n="module_water">Water Purity & Hydration Index</h3><p data-i18n="module_water_copy">Hydration context is live; water-purity sampling is not yet available.</p><button type="button" class="module-action" data-module-action="water" data-i18n="view_water">View water signals <span aria-hidden="true">→</span></button></article>
-              <article class="module-card panel future-module"><span class="module-icon">✧</span><span class="module-status future-status" data-i18n="phase_two">PHASE 2</span><h3 data-i18n="module_ai">BioForge AI Assistant</h3><p data-i18n="module_ai_copy">A private, thoughtful workspace for your environmental questions.</p><button type="button" class="module-action" data-module-action="preview" data-i18n="preview_module">Preview module <span aria-hidden="true">→</span></button></article>
-              <article class="module-card panel future-module"><span class="module-icon">◌</span><span class="module-status future-status" data-i18n="phase_two">PHASE 2</span><h3 data-i18n="module_climate">Global Climate & Agri-Intelligence</h3><p data-i18n="module_climate_copy">Regional climate patterns and growing-season insights.</p><button type="button" class="module-action" data-module-action="preview" data-i18n="preview_module">Preview module <span aria-hidden="true">→</span></button></article>
-              <article class="module-card panel future-module"><span class="module-icon">♡</span><span class="module-status future-status" data-i18n="phase_two">PHASE 2</span><h3 data-i18n="module_tracker">Personal Bio-Tracker</h3><p data-i18n="module_tracker_copy">A personal view of environmental patterns and wellbeing.</p><button type="button" class="module-action" data-module-action="preview" data-i18n="preview_module">Preview module <span aria-hidden="true">→</span></button></article>
+              <article class="module-card panel"><span class="module-icon">◎</span><span class="module-status active-status">LIVE TOOL</span><h3 data-i18n="module_earth">Live Earth Monitor</h3><p>Live planetary telemetry, UV, wind, pressure, and seven-day forecasts.</p><button type="button" class="module-action" data-module-action="earth">Open monitor <span aria-hidden="true">→</span></button></article>
+              <article class="module-card panel"><span class="module-icon">✳</span><span class="module-status active-status">LIVE TOOL</span><h3 data-i18n="module_health">Bio-Health & Survival Advisor</h3><p>Estimate an environmental wellness score using live air, heat, humidity, and your plans.</p><button type="button" class="module-action" data-module-action="advisor">Open calculator <span aria-hidden="true">→</span></button></article>
+              <article class="module-card panel"><span class="module-icon">◒</span><span class="module-status active-status">LIVE TOOL</span><h3 data-i18n="module_water">Water & Hydration Calculator</h3><p>Estimate daily hydration needs with your activity and local weather context.</p><button type="button" class="module-action" data-module-action="water">Open calculator <span aria-hidden="true">→</span></button></article>
+              <article class="module-card panel"><span class="module-icon">✧</span><span class="module-status active-status">LIVE TOOL</span><h3 data-i18n="module_ai">BioForge AI Smart Assistant</h3><p>Ask local environmental questions with a private, browser-based knowledge engine.</p><button type="button" class="module-action" data-module-action="assistant">Open assistant <span aria-hidden="true">→</span></button></article>
+              <article class="module-card panel"><span class="module-icon">◌</span><span class="module-status active-status">LIVE TOOL</span><h3 data-i18n="module_climate">Global Climate & Agri-Intelligence</h3><p>Explore local seven-day temperature, precipitation, and UV outlook.</p><button type="button" class="module-action" data-module-action="climate">Open outlook <span aria-hidden="true">→</span></button></article>
+              <article class="module-card panel"><span class="module-icon">♡</span><span class="module-status active-status">LIVE TOOL</span><h3 data-i18n="module_tracker">Personal Bio-Tracker</h3><p>Review saved local snapshots and add today's environmental field note.</p><button type="button" class="module-action" data-module-action="tracker">Open tracker <span aria-hidden="true">→</span></button></article>
             </div>
             <div class="module-feedback" role="status" aria-live="polite" hidden></div>
           </section>
@@ -161,15 +161,15 @@
         </section>
 
         <section class="view" id="view-explore" aria-labelledby="explore-title" hidden>
-          <div class="page-intro"><p class="eyebrow" data-i18n="modules_eyebrow">BIOFORGE ADVANCED MODULES</p><h1 id="explore-title" data-i18n="explore_title">A growing toolkit for Earth.</h1><p data-i18n="explore_subtitle">Open live tools today or preview what's taking shape for Phase 2.</p></div>
+          <div class="page-intro"><p class="eyebrow" data-i18n="modules_eyebrow">BIOFORGE ADVANCED MODULES</p><h1 id="explore-title" data-i18n="explore_title">A growing toolkit for Earth.</h1><p>Open live environmental tools, calculators, and personal insights.</p></div>
           <div class="module-feedback" role="status" aria-live="polite" hidden></div>
           <div class="module-grid explore-module-grid">
-            <article class="module-card panel"><span class="module-icon">◎</span><span class="module-status active-status" data-i18n="active_now">ACTIVE NOW</span><h2 data-i18n="module_earth">Live Earth Monitor</h2><p data-i18n="module_earth_copy">Local air, weather and forecast signals in one glance.</p><button type="button" class="module-action" data-module-action="earth" data-i18n="open_monitor">Open monitor <span aria-hidden="true">→</span></button></article>
-            <article class="module-card panel"><span class="module-icon">✳</span><span class="module-status active-status" data-i18n="active_now">ACTIVE NOW</span><h2 data-i18n="module_health">Bio-Health Advisor</h2><p data-i18n="module_health_copy">Everyday environmental context and practical nudges.</p><button type="button" class="module-action" data-module-action="advisor" data-i18n="open_advisor">Open advisor <span aria-hidden="true">→</span></button></article>
-            <article class="module-card panel"><span class="module-icon">◒</span><span class="module-status active-status" data-i18n="active_now">ACTIVE NOW</span><h2 data-i18n="module_water">Water Purity & Hydration Index</h2><p data-i18n="module_water_copy">Hydration context is live; water-purity sampling is not yet available.</p><button type="button" class="module-action" data-module-action="water" data-i18n="view_water">View water signals <span aria-hidden="true">→</span></button></article>
-            <article class="module-card panel future-module"><span class="module-icon">✧</span><span class="module-status future-status" data-i18n="phase_two">PHASE 2</span><h2 data-i18n="module_ai">BioForge AI Assistant</h2><p data-i18n="module_ai_copy">A private, thoughtful workspace for your environmental questions.</p><button type="button" class="module-action" data-module-action="preview" data-i18n="preview_module">Preview module <span aria-hidden="true">→</span></button></article>
-            <article class="module-card panel future-module"><span class="module-icon">◌</span><span class="module-status future-status" data-i18n="phase_two">PHASE 2</span><h2 data-i18n="module_climate">Global Climate & Agri-Intelligence</h2><p data-i18n="module_climate_copy">Regional climate patterns and growing-season insights.</p><button type="button" class="module-action" data-module-action="preview" data-i18n="preview_module">Preview module <span aria-hidden="true">→</span></button></article>
-            <article class="module-card panel future-module"><span class="module-icon">♡</span><span class="module-status future-status" data-i18n="phase_two">PHASE 2</span><h2 data-i18n="module_tracker">Personal Bio-Tracker</h2><p data-i18n="module_tracker_copy">A personal view of environmental patterns and wellbeing.</p><button type="button" class="module-action" data-module-action="preview" data-i18n="preview_module">Preview module <span aria-hidden="true">→</span></button></article>
+            <article class="module-card panel"><span class="module-icon">◎</span><span class="module-status active-status">LIVE TOOL</span><h2 data-i18n="module_earth">Live Earth Monitor</h2><p data-i18n="module_earth_copy">Live planetary telemetry, UV, wind, pressure, and seven-day forecasts.</p><button type="button" class="module-action" data-module-action="earth">Open monitor <span aria-hidden="true">→</span></button></article>
+            <article class="module-card panel"><span class="module-icon">✳</span><span class="module-status active-status">LIVE TOOL</span><h2 data-i18n="module_health">Bio-Health & Survival Advisor</h2><p>Estimate an environmental wellness score using live air, heat, humidity, and your plans.</p><button type="button" class="module-action" data-module-action="advisor">Open calculator <span aria-hidden="true">→</span></button></article>
+            <article class="module-card panel"><span class="module-icon">◒</span><span class="module-status active-status">LIVE TOOL</span><h2 data-i18n="module_water">Water & Hydration Calculator</h2><p>Estimate daily hydration needs with your activity and local weather context.</p><button type="button" class="module-action" data-module-action="water">Open calculator <span aria-hidden="true">→</span></button></article>
+            <article class="module-card panel"><span class="module-icon">✧</span><span class="module-status active-status">LIVE TOOL</span><h2 data-i18n="module_ai">BioForge AI Smart Assistant</h2><p>Ask local environmental questions with a private, browser-based knowledge engine.</p><button type="button" class="module-action" data-module-action="assistant">Open assistant <span aria-hidden="true">→</span></button></article>
+            <article class="module-card panel"><span class="module-icon">◌</span><span class="module-status active-status">LIVE TOOL</span><h2 data-i18n="module_climate">Global Climate & Agri-Intelligence</h2><p>Explore local seven-day temperature, precipitation, and UV outlook.</p><button type="button" class="module-action" data-module-action="climate">Open outlook <span aria-hidden="true">→</span></button></article>
+            <article class="module-card panel"><span class="module-icon">♡</span><span class="module-status active-status">LIVE TOOL</span><h2 data-i18n="module_tracker">Personal Bio-Tracker</h2><p>Review saved local snapshots and add today's environmental field note.</p><button type="button" class="module-action" data-module-action="tracker">Open tracker <span aria-hidden="true">→</span></button></article>
           </div>
         </section>
 
@@ -179,7 +179,7 @@
             <div class="empty-state panel"><span>✳</span><h2 data-i18n="guidance_waiting">Your local guide is waiting.</h2><p data-i18n="guidance_waiting_copy">Choose a city on Home to turn live conditions into a few useful nudges.</p><button class="primary-button go-home" type="button" data-i18n="explore_conditions">Explore conditions</button></div>
           </div>
           <article class="disclaimer panel"><strong data-i18n="general_info">General information</strong><p data-i18n="advice_disclaimer">Bio-Advisor offers broad environmental context, not medical or emergency advice. Follow local health guidance, and seek professional care for health concerns.</p></article>
-          <article class="ai-card panel"><div class="ai-badge">BETA SOON</div><p class="eyebrow">SBR BIOFORGE</p><h2>BioForge AI</h2><p data-i18n="ai_copy">A thoughtful AI workspace is on the horizon. Bring your own key in Phase 2; no data is sent anywhere today.</p></article>
+          <article class="ai-card panel"><div class="ai-badge">ACTIVE</div><p class="eyebrow">SBR BIOFORGE</p><h2>BioForge AI</h2><p>A local environmental Q&amp;A assistant is available in Explore. It does not send questions or your optional API key to a third party.</p><button class="secondary-button" type="button" data-module-action="assistant">Open BioForge Assistant</button></article>
         </section>
 
         <section class="view" id="view-vault" aria-labelledby="vault-title" hidden>
@@ -193,9 +193,15 @@
           <div class="page-intro"><p class="eyebrow" data-i18n="make_it_yours">MAKE IT YOURS</p><h1 id="settings-title" data-i18n="settings_title">Your rhythm, your way.</h1><p data-i18n="settings_subtitle">A few thoughtful choices to make BioForge feel like home.</p></div>
           <section class="settings-group panel">
             <h2 data-i18n="appearance">Appearance</h2>
-            <label class="setting-row"><span><strong data-i18n="theme">Theme</strong><small data-i18n="theme_copy">Choose a softer night or a brighter day.</small></span><select id="theme-select"><option value="dark" data-i18n="dark">Dark</option><option value="light" data-i18n="daylight">Daylight</option><option value="system" data-i18n="system">System</option></select></label>
+          <label class="setting-row"><span><strong data-i18n="theme">Theme</strong><small>Royal Golden-Black or Golden-Silver.</small></span><select id="theme-select"><option value="golden-black">Royal Golden-Black</option><option value="golden-silver">Golden-Silver</option></select></label>
             <label class="setting-row"><span><strong data-i18n="language">Language</strong><small data-i18n="language_copy">The app interface language.</small></span><select id="language-select"><option value="en">English</option><option value="hi">हिन्दी</option><option value="ar">العربية</option><option value="es">Español</option></select></label>
             <label class="setting-row"><span><strong data-i18n="units">Units</strong><small data-i18n="units_copy">Choose your preferred measurement system.</small></span><select id="unit-select"><option value="metric" data-i18n="metric">Metric</option><option value="imperial" data-i18n="imperial">Imperial</option></select></label>
+          </section>
+          <section class="settings-group panel">
+            <h2>BioForge AI</h2>
+            <label class="setting-row" for="ai-api-key"><span><strong>Optional AI API key</strong><small>Stored only in this browser; the built-in assistant works without it.</small></span><input id="ai-api-key" class="api-key-input" type="password" maxlength="500" autocomplete="off" placeholder="Optional key"></label>
+            <p class="section-copy">This local assistant does not transmit this key. Avoid saving sensitive credentials on shared devices.</p>
+            <button id="save-ai-key" class="secondary-button" type="button">Save key on this device</button>
           </section>
           <section class="settings-group panel">
             <h2 data-i18n="about">About BioForge</h2>
@@ -220,6 +226,13 @@
         <button class="nav-tab" type="button" data-view="settings"><span aria-hidden="true">◉</span><small data-i18n="settings">Settings</small></button>
       </nav>
     </div>
+    <dialog class="module-dialog" id="module-dialog" aria-labelledby="module-dialog-title">
+      <div class="module-dialog-header">
+        <div><p class="eyebrow">SBR BIOFORGE · LIVE TOOL</p><h2 id="module-dialog-title"></h2></div>
+        <button class="icon-button dialog-close" id="module-dialog-close" type="button" aria-label="Close module">×</button>
+      </div>
+      <div class="module-dialog-content" id="module-dialog-content"></div>
+    </dialog>
     <script type="module" src="./modules/app.js"></script>
     <script>
       if ("serviceWorker" in navigator && location.protocol !== "file:") {
