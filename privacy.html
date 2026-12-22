@@ -14,34 +14,46 @@
       <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">✳</span><span><strong>SBR</strong><small>BIOFORGE</small></span></a>
       <p class="eyebrow">SBR BIOFORGE · PRIVACY</p>
       <h1>Privacy policy</h1>
-      <p class="policy-updated">Last updated: December 14, 2026</p>
+      <p class="policy-updated">Last updated: December 22, 2026</p>
       <section>
         <h2>At a glance</h2>
-        <p>BioForge is a static web app. It has no account system, advertising tracker, analytics service, paid backend, or first-party server collecting your personal profile. Your saved places, settings, and field notes are stored in your browser on your device.</p>
+        <p>BioForge is a static web app. It has no account system, advertising tracker, analytics service, paid backend, or first-party server collecting your personal profile. Place search and weather requests go directly from your browser to the named third-party providers below. Your saved places, settings, field notes, and latest weather snapshot are stored in your browser on your device.</p>
       </section>
       <section>
         <h2>Location and place search</h2>
-        <p>Your device location is requested only after you choose “Use my location.” Your coordinates are sent to Open-Meteo to retrieve weather and air-quality conditions. When you search for a place, the search text is sent to OpenStreetMap Nominatim first, with Open-Meteo Geocoding as a fallback. Once a place is selected, its coordinates are sent to Open-Meteo for weather and air quality. BioForge does not send location data to its own server. You can use city search without granting location permission.</p>
+        <p>Your device location is requested only after you choose “Use my location.” If granted, your coordinates are sent to Open-Meteo to retrieve weather and air-quality conditions. When you search for a place, the search text is sent to OpenStreetMap Nominatim first, with Open-Meteo Geocoding as a fallback. Once a place is selected, its coordinates are sent to Open-Meteo for weather and air quality. BioForge does not send location data to its own server. You can use city search without granting location permission, and you can revoke location permission in your browser or device settings.</p>
       </section>
       <section>
         <h2>Weather data provider</h2>
-        <p>Weather, forecast, and air-quality data is provided by Open-Meteo. Requests are made directly from your browser to its public APIs. Open-Meteo’s own privacy practices and service terms apply to those requests; consult <a href="https://open-meteo.com/en/terms">Open-Meteo’s terms</a> for details.</p>
+        <p>Weather, forecast, and air-quality data is provided by Open-Meteo. Requests are made directly from your browser to its public APIs. Open-Meteo’s privacy practices and service terms apply to those requests; consult <a href="https://open-meteo.com/en/terms">Open-Meteo’s terms</a> for details. Place search is provided by OpenStreetMap Nominatim and, when needed, Open-Meteo Geocoding. Those providers may receive your IP address and the search text or coordinates needed to fulfill each request.</p>
       </section>
       <section>
         <h2>Optional AI key</h2>
-        <p>If you save an optional AI API key, it is stored as ordinary browser local-storage data on your device. The built-in environmental assistant runs locally and does not transmit that key. Do not save a key on a shared device; exported backups may include saved preferences.</p>
+        <p>If you save an optional AI API key, it is stored as ordinary browser local-storage data on your device. The built-in environmental assistant runs locally and does not transmit that key or your questions. Do not save a key on a shared device; exported backups include saved preferences and may contain the key. Remove it in Settings and clear your exported copies when no longer needed.</p>
       </section>
       <section>
         <h2>Information stored on your device</h2>
-        <p>BioForge uses browser local storage to remember your selected place, unit, language, theme, saved places, field notes, and optional AI key. This information remains in the browser profile on your device. Clearing site data removes it. The Vault lets you export or import a JSON backup; keep exported files somewhere private.</p>
+        <p>BioForge uses browser local storage to remember your selected place, unit, language, theme, saved places, field notes, optional AI key, and the most recently fetched weather and air-quality response for the selected place and unit. The conditions snapshot is used to show the last fetched data when you are offline; it is not included in Vault backups. This information remains in the browser profile on your device. Clearing this site’s data removes it. The Vault lets you export or import a JSON backup of saved app data; keep exported files somewhere private.</p>
+      </section>
+      <section>
+        <h2>Retention and your choices</h2>
+        <p>BioForge keeps browser-stored information until you remove it or clear site data. You can remove saved places and field notes in the app, clear the site’s storage through your browser, or uninstall the app. You control whether to grant location permission and whether to use the optional AI key. BioForge does not receive a copy of your local data.</p>
       </section>
       <section>
         <h2>Offline use and Android</h2>
-        <p>If installed, the app’s service worker caches the app shell for offline access. Live forecasts require a network connection. The optional Android app loads BioForge from <a href="https://sbrbioforge.com">sbrbioforge.com</a>; its location permission is used only when you request device location within the app.</p>
+        <p>If installed, the app’s service worker caches the app shell for offline access. Live forecasts require a network connection; when offline, the app can display the latest locally cached conditions and labels them as previously fetched. The optional Android app loads BioForge from <a href="https://sbrbioforge.com">sbrbioforge.com</a>; its location permission is used only when you request device location within the app.</p>
       </section>
       <section>
-        <h2>Children and sensitive information</h2>
-        <p>BioForge does not ask for an account or collect health records. Do not enter sensitive personal information in exported backups or share location screenshots publicly.</p>
+        <h2>Health and medical disclaimer</h2>
+        <p>Air-quality categories and health tips are general environmental information only. They are not medical advice, diagnosis, treatment, or emergency guidance, and they may not reflect individual health needs or local official measurements. Follow local public-health instructions and consult a qualified health professional about personal concerns. In an emergency, contact your local emergency services.</p>
+      </section>
+      <section>
+        <h2>Security and sensitive information</h2>
+        <p>BioForge does not ask for an account or collect health records. Local browser storage is not encrypted by BioForge and may be accessible to someone using your device or browser profile. Use a device passcode, avoid shared devices for sensitive data, and do not enter sensitive personal information in field notes or share location screenshots publicly.</p>
+      </section>
+      <section>
+        <h2>Children</h2>
+        <p>BioForge is a general-purpose information app and is not designed to collect personal information from children. Parents and guardians should supervise children’s use of location services and any information saved on a shared device.</p>
       </section>
       <section>
         <h2>Changes and contact</h2>

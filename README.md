@@ -14,7 +14,7 @@ The Home screen immediately requests live conditions for New Delhi on first use 
 - Scrollable Home dashboard with quick metric links, current conditions, US and European AQI, pollutant readings, rain/snow, humidity, dew point, UV, soil moisture, hydration prompts, hourly/daily charts, and a Save to Vault action.
 - Explore tools for live planetary telemetry, environmental wellness scoring, hydration estimates, a local environmental Q&A assistant, climate outlooks, and personal field-note tracking. Drinking-water purity measurements are not currently available.
 - English, Hindi, Arabic (RTL), and Spanish; Royal Golden-Black and Golden-Silver themes.
-- Advisor, saved places, daily field notes, JSON import/export, and an installable offline app shell. Live conditions require a network.
+- Advisor, saved places, daily field notes, JSON import/export, and an installable offline app shell. The latest weather and AQI snapshot is cached locally for offline viewing; refreshing live conditions requires a network.
 - Privacy policy at `/privacy.html`; the app stores preferences and saved data in browser local storage.
 - Reserved, inactive ad slots and an optional AI API key field stored locally; the built-in assistant does not transmit the key.
 

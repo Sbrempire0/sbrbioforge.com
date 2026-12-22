@@ -1,4 +1,5 @@
 const STORAGE_KEY = "sbr-bioforge-data-v1";
+const CONDITIONS_CACHE_KEY = "sbr-bioforge-conditions-v1";
 
 const defaults = {
   version: 1,
@@ -66,6 +67,38 @@ export function savePreferences(preferences) {
 export function saveLastPlace(place) {
   data.lastPlace = place;
   return persist();
+}
+
+export function getCachedConditions(place, unit) {
+  try {
+    const raw = localStorage.getItem(CONDITIONS_CACHE_KEY);
+    if (!raw) return null;
+    const cached = JSON.parse(raw);
+    const fetchedAt = Date.parse(cached.fetchedAt);
+    const samePlace = cached.place &&
+      Math.abs(Number(cached.place.latitude) - place.latitude) < 0.0001 &&
+      Math.abs(Number(cached.place.longitude) - place.longitude) < 0.0001;
+    if (!samePlace || cached.unit !== unit || !cached.conditions?.weather || !Number.isFinite(fetchedAt)) return null;
+    return { conditions: cached.conditions, fetchedAt: new Date(fetchedAt).toISOString() };
+  } catch (error) {
+    console.warn("Cached BioForge conditions could not be read.", error);
+    return null;
+  }
+}
+
+export function saveCachedConditions(place, unit, conditions, fetchedAt) {
+  try {
+    localStorage.setItem(CONDITIONS_CACHE_KEY, JSON.stringify({
+      place: { latitude: place.latitude, longitude: place.longitude },
+      unit,
+      conditions,
+      fetchedAt
+    }));
+    return true;
+  } catch (error) {
+    console.warn("Latest BioForge conditions could not be cached.", error);
+    return false;
+  }
 }
 
 export function addFavorite(place) {
