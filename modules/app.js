@@ -2,8 +2,8 @@ import { getConditions, searchPlaces } from "./api.js";
 import { drawForecast, renderDailyForecast, weatherSymbol } from "./charts.js";
 import { getLanguage, setLanguage, translate as t } from "./i18n.js";
 import {
-  addFavorite, addLog, exportData, getData, importData, removeFavorite,
-  removeLog, saveLastPlace, savePreferences
+  addFavorite, addLog, exportData, getCachedConditions, getData, importData,
+  removeFavorite, removeLog, saveCachedConditions, saveLastPlace, savePreferences
 } from "./storage.js";
 import { renderAdvice } from "./advisor.js";
 import { getModule } from "./registry.js";
@@ -21,6 +21,7 @@ const globalHubs = {
 const state = {
   place: null,
   conditions: null,
+  conditionsFetchedAt: null,
   loadedUnit: null,
   chartRange: "hourly",
   loadRequest: 0,
@@ -106,6 +107,13 @@ function localTimeLabel(timezone) {
   }
 }
 
+function updatedAtLabel(timestamp) {
+  const time = new Date(timestamp).toLocaleTimeString(getLanguage(), {
+    hour: "numeric", minute: "2-digit"
+  });
+  return `${t("updated_at")}: ${time}`;
+}
+
 function placeDescription(place) {
   return [place.admin, place.country].filter(Boolean).join(" · ") ||
     `${Number(place.latitude).toFixed(2)}, ${Number(place.longitude).toFixed(2)}`;
@@ -136,10 +144,13 @@ function updateAQI(air) {
     $("#aqi-guidance").textContent = t(guidance);
     ring.style.background = `conic-gradient(${color} ${Math.min(numericAqi, 500) / 500 * 360}deg, var(--line) 0deg)`;
     $("#aqi-label").style.background = color;
+    $("#aqi-label").style.color = numericAqi > 300 ? "#fff" : "#171a22";
   } else {
     $("#aqi-label").textContent = t("unknown");
     $("#aqi-guidance").textContent = t("no_forecast");
+    $("#aqi-label").style.removeProperty("background");
     ring.style.background = "conic-gradient(var(--line) 0deg, var(--line) 360deg)";
+    $("#aqi-label").style.removeProperty("color");
   }
 }
 
@@ -184,7 +195,7 @@ function renderConditions() {
   const uvKey = uvNumber < 3 ? "uv_low" : uvNumber < 6 ? "uv_moderate" : uvNumber < 8 ? "uv_high" : uvNumber < 11 ? "uv_very_high" : "uv_extreme";
   $("#uv-guidance").textContent = Number.isFinite(uvNumber) ? t(uvKey) : "—";
   $("#hydration-guidance").textContent = t(Number(temperature) >= (unitSymbol === "F" ? 80 : 27) ? "hydration_hot" : "hydration_normal");
-  $("#updated-at").textContent = `${t("updated_at")}: ${new Date().toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}`;
+  $("#updated-at").textContent = updatedAtLabel(state.conditionsFetchedAt);
   const currentAqi = air?.current?.us_aqi;
   $("#quick-aqi").textContent = currentAqi !== null && currentAqi !== undefined && Number.isFinite(Number(currentAqi)) ? `US AQI ${displayNumber(currentAqi)}` : t("unknown");
   $("#quick-rain").textContent = `${displayNumber(rainChance)}% ${t("rain").toLowerCase()}`;
@@ -210,6 +221,7 @@ function selectGlobalHub(place) {
 }
 
 function resetLiveCards() {
+  state.conditionsFetchedAt = null;
   [
     "#temperature", "#weather-description", "#feels-like", "#wind-value", "#humidity-value",
     "#local-time", "#pressure-value", "#rain-chance", "#precipitation", "#dew-point",
@@ -219,6 +231,7 @@ function resetLiveCards() {
   $("#weather-symbol").textContent = "◌";
   $("#aqi-label").textContent = "—";
   $("#aqi-label").style.removeProperty("background");
+  $("#aqi-label").style.removeProperty("color");
   $("#aqi-guidance").textContent = "";
   $("#aqi-ring").style.background = "conic-gradient(var(--line) 0deg, var(--line) 360deg)";
   $("#forecast-list").replaceChildren();
@@ -226,7 +239,7 @@ function resetLiveCards() {
   if (context) context.clearRect(0, 0, $("#forecast-chart").width, $("#forecast-chart").height);
 }
 
-async function loadPlace(place) {
+async function loadPlace(place, { retry = false } = {}) {
   const requestId = ++state.loadRequest;
   const samePlace = state.place &&
     Math.abs(state.place.latitude - place.latitude) < 0.0001 &&
@@ -243,11 +256,26 @@ async function loadPlace(place) {
   $("#weather-content").hidden = false;
   setStatus(t("loading_weather"));
   const saveOkay = saveLastPlace(place);
+  if (navigator.onLine === false && !retry) {
+    const cached = getCachedConditions(place, data.preferences.unit);
+    if (cached) {
+      state.conditions = cached.conditions;
+      state.conditionsFetchedAt = cached.fetchedAt;
+      state.loadedUnit = data.preferences.unit;
+      setStatus(t("showing_saved"));
+      renderConditions();
+    } else {
+      setStatus(t("weather_error"), "error");
+    }
+    return;
+  }
   try {
     const conditions = await getConditions(place, data.preferences.unit);
     if (requestId !== state.loadRequest) return;
     state.conditions = conditions;
+    state.conditionsFetchedAt = new Date().toISOString();
     state.loadedUnit = data.preferences.unit;
+    saveCachedConditions(place, data.preferences.unit, conditions, state.conditionsFetchedAt);
     const message = !saveOkay ? t("storage_error") : conditions.airUnavailable ? t("air_service_unavailable") : "";
     setStatus(message, message ? "error" : "info");
     if (conditions.airUnavailable) console.warn("Air-quality data is unavailable for this request.");
@@ -258,6 +286,10 @@ async function loadPlace(place) {
     console.error("Could not load live conditions.", error);
     setStatus(t("weather_error"), "error");
   }
+}
+
+function updateOfflineBanner() {
+  $("#offline-banner").hidden = navigator.onLine !== false;
 }
 
 function renderSuggestions(places) {
@@ -654,10 +686,22 @@ document.querySelectorAll(".go-home").forEach((button) => button.addEventListene
 window.addEventListener("resize", () => {
   if (state.conditions) drawForecast($("#forecast-chart"), state.conditions.weather, state.chartRange, state.conditions.weather.current_units?.temperature_2m?.includes("F") ? "F" : "C");
 });
+window.addEventListener("offline", () => {
+  updateOfflineBanner();
+  if (state.place) loadPlace(state.place);
+});
+window.addEventListener("online", () => {
+  updateOfflineBanner();
+  if (state.place) loadPlace(state.place);
+});
+$("#retry-weather").addEventListener("click", () => {
+  if (state.place) loadPlace(state.place, { retry: true });
+});
+updateOfflineBanner();
 window.setInterval(() => {
   if (state.conditions) {
     $("#local-time").textContent = localTimeLabel(state.conditions.weather.timezone);
-    $("#updated-at").textContent = `${t("updated_at")}: ${new Date().toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}`;
+    $("#updated-at").textContent = updatedAtLabel(state.conditionsFetchedAt);
   }
 }, 60_000);
 window.setInterval(() => {

@@ -9,8 +9,8 @@
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait",
-  "background_color": "#0b1715",
-  "theme_color": "#0b1715",
+  "background_color": "#090a0f",
+  "theme_color": "#090a0f",
   "categories": ["weather", "health", "lifestyle"],
   "icons": [
     {

@@ -75,6 +75,10 @@
             <span class="notice-icon" aria-hidden="true">✦</span>
             <span data-i18n="choose_place">Choose a place or use your location to see live conditions.</span>
           </div>
+          <div class="offline-banner" id="offline-banner" role="status" aria-live="polite" hidden>
+            <span data-i18n="offline_message">You’re offline. Your last saved conditions will be shown when available.</span>
+            <button class="small-button" id="retry-weather" type="button" data-i18n="retry">Retry</button>
+          </div>
 
           <div id="weather-content">
             <section class="weather-hero panel" id="weather-hero" aria-label="Current weather">
@@ -110,7 +114,7 @@
             <section class="air-card panel">
               <div class="aqi-summary">
                 <div class="aqi-ring" id="aqi-ring"><div><strong id="us-aqi">—</strong><small>US AQI</small></div></div>
-                <div class="aqi-copy"><span class="status-tag" id="aqi-label">—</span><p id="aqi-guidance" class="muted"></p></div>
+                <div class="aqi-copy"><span class="status-tag" id="aqi-label" role="status" aria-live="polite">—</span><p id="aqi-guidance" class="muted"></p></div>
               </div>
               <div class="pollutant-grid">
                 <div><span>PM2.5</span><strong id="pm25">—</strong><small>µg/m³</small></div>
@@ -145,6 +149,7 @@
             </section>
             <p class="updated-at" id="updated-at"></p>
           </div>
+          <article class="disclaimer panel medical-disclaimer"><strong data-i18n="general_info">General information</strong><p data-i18n="advice_disclaimer">Bio-Advisor offers broad environmental context, not medical or emergency advice. Follow local health guidance, and seek professional care for health concerns.</p></article>
           <section class="modules-section" aria-labelledby="home-modules-title">
             <div class="section-heading"><div><p class="eyebrow" data-i18n="modules_eyebrow">BIOFORGE ADVANCED MODULES</p><h2 id="home-modules-title" data-i18n="modules_title">Tools for a living planet.</h2></div><button type="button" class="text-action explore-link" data-open-view="explore" data-i18n="see_all_modules">Explore all</button></div>
             <div class="module-grid">
